@@ -1,0 +1,19 @@
+name: interactive-spotify-dashboard
+services:
+  dashboard:
+    build: .
+    image: interactive-spotify-dashboard:local
+    ports:
+      - "127.0.0.1:${PORT:-8765}:8765"
+    volumes:
+      - history:/data
+    environment:
+      SPOTIFY_TIMEZONE: ${TIMEZONE:-UTC}
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+volumes:
+  history:

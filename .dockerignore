@@ -1,0 +1,12 @@
+**
+!Dockerfile
+!requirements.txt
+!monthly_top.py
+!spotify_tools/
+!spotify_tools/*.py
+!spotify_tools/web/
+!spotify_tools/web/*.html
+!spotify_tools/web/*.css
+!spotify_tools/web/*.js
+**/__pycache__
+**/*.py[cod]
