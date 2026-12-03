@@ -7,7 +7,8 @@ The app is public. No GitHub account or download token is needed. Start with the
 | Problem | Action |
 | --- | --- |
 | `docker: command not found` | Install Docker Desktop. Open a new Terminal window. |
-| Cannot connect to Docker | Open Docker Desktop. Wait until it is ready. |
+| Cannot connect to Docker, or `docker.sock` is missing | Open Docker Desktop. Complete its first-start setup. Repeat the README's readiness check. |
+| The `docker` command exists, but Docker Desktop is not installed | Install and open Docker Desktop. The command alone cannot run the app. If you already use Colima, start that instead. |
 | Download is denied | Check the image name against the README. If you saved an old registry login, run `docker logout ghcr.io` and retry. |
 | The name `spotify` is already used | Run `docker start -ai spotify` instead of the first-use command. |
 | The browser page does not open | Press Return twice in the app's terminal menu. Keep that Terminal window open. |
@@ -15,6 +16,8 @@ The app is public. No GitHub account or download token is needed. Start with the
 | ZIP is rejected | Select Spotify's Extended streaming history ZIP, up to 512 MB. |
 | Safari extracted the ZIP | In Finder, right-click the extracted history folder. Select **Compress**. Import that ZIP. |
 | No model results | Select a longer date range. |
+
+Keep Docker Desktop running while you use the app. Open it again after a restart. Installing Docker's command-line tool alone does not start the software that runs containers.
 
 ## Updates
 

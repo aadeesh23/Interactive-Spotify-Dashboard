@@ -6,7 +6,14 @@ Docker supplies Python and the required software. You do not need to install the
 
 ## First use
 
-1. Install [Docker Desktop](https://docs.docker.com/desktop/setup/install/mac-install/). Open it. Wait until it is ready.
+1. Install [Docker Desktop](https://docs.docker.com/desktop/setup/install/mac-install/). Open it and keep it running. In Terminal, check that it is ready:
+
+   ```sh
+   docker info >/dev/null && echo "Docker is ready."
+   ```
+
+   Continue when you see **Docker is ready.** If you see a connection error, finish opening Docker Desktop and try again. [More help](docs/DOWNLOAD.md#if-a-step-fails).
+
 2. Download your **Extended streaming history** from [Spotify](https://www.spotify.com/account/privacy/). Keep the ZIP file.
 3. Open Terminal. Paste this command and press Return:
 
@@ -21,7 +28,7 @@ No GitHub login is needed. You do not need to download this repository or build 
 
 ## Next time
 
-Open Docker Desktop. In Terminal, run:
+Open Docker Desktop. Wait until it is ready, using the check above if needed. In Terminal, run:
 
 ```sh
 docker start -ai spotify
