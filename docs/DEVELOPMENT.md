@@ -39,26 +39,16 @@ GitHub Actions tests pushes and pull requests. A `v*` tag runs those checks, the
 After the checks pass, maintainers can publish a release:
 
 ```sh
-git tag v0.1.0
-git push origin v0.1.0
+git tag v0.1.2
+git push origin v0.1.2
 ```
 
-Use a new version for each release. The image gets that version tag and `latest`. Check the workflow result before announcing a version. Keep the GitHub package private. Its access settings are separate from repository visibility. See [GitHub's registry guide](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry).
+Use a new version for each release. The image gets that version tag and `latest`. Check the workflow result before announcing a version. The repository and image are public. Never add private data or credentials. Package access settings are separate from repository visibility. See [GitHub's registry guide](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry).
 
-## Use the private image
+## Use the published image
 
-This route skips a source build. You need package access and a GitHub personal access token (classic) with `read:packages`. Sign in without putting the token in a command argument:
+Follow the [app setup](../README.md). The image opens the terminal menu by default. Compose starts the browser dashboard directly for background use and automated checks.
 
-```sh
-docker login ghcr.io -u YOUR_GITHUB_USERNAME
-```
+For source development, stop a background dashboard before starting the terminal menu. Use `docker compose run --rm --service-ports dashboard --interactive --no-browser`. The `--service-ports` option is required to reach the browser dashboard.
 
-Paste the token at the password prompt. Then start the image:
-
-```sh
-docker run -d --name spotify-dashboard -p 127.0.0.1:8765:8765 -v spotify-dashboard-data:/data -e SPOTIFY_TIMEZONE=UTC ghcr.io/aadeesh23/interactive-spotify-dashboard:v0.1.0
-```
-
-Open http://localhost:8765 and import your ZIP. Use `docker stop spotify-dashboard` and `docker start spotify-dashboard` later. This command uses a different data volume from Compose. Choose one route and keep using it.
-
-Private images need authentication. Public images can be pulled without GitHub login, but changing visibility is a separate owner action.
+The public image needs no download login. It contains the app's Python source and dependencies. User history and credentials belong in the local data volume; they must never enter the build context.

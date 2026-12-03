@@ -1,6 +1,7 @@
 """Interactive prompts shared by the terminal's history workflows."""
 from datetime import date, datetime
 from pathlib import Path
+import os
 from dateutil.tz import gettz
 from .history import HISTORY_PATH
 from .api import API_WINDOWS
@@ -53,13 +54,19 @@ def interactive_settings(args):
         if not args.dry_run:
             print("8. Monthly Playlists — calendar-month top 50 by listening time")
         print("0. Quit")
-        mode = prompt_value("Choose an option", "1", valid=lambda x: x in ("0", "1", "2") if args.dry_run else x in tuple("012345678"))
+        mode = prompt_value("Choose an option", "1" if args.dry_run else "6", valid=lambda x: x in ("0", "1", "2") if args.dry_run else x in tuple("012345678"))
         if mode == "0":
             raise EOFError
         if mode == "3":
+            if os.environ.get("SPOTIFY_CONTAINER") == "1":
+                print("Open the printed browser address. Select your history ZIP there.")
+                args.dashboard, args.all_time = True, True
+                return args
             args.import_history = prompt_value("History ZIP, JSON file, or folder", "", lambda x: Path(x.strip("\"'")).expanduser(), lambda p: p.exists() and str(p) != ".")
             return args
         if mode in ("4", "5"):
+            if mode == "5":
+                print("Open https://www.spotify.com/account/privacy/ and request Extended streaming history.")
             args.sync, args.request_history = mode == "4", mode == "5"
             return args
         if mode == "1":
@@ -70,6 +77,10 @@ def interactive_settings(args):
             output = prompt_value("Choose output", "1", valid=lambda x: x in ("1", "2", "3", "4", "5"))
             args.sessions, args.public_context = output == "4", output == "5"
             args.dashboard, args.analyze, args.evaluate = output == "1", output == "2", output == "3"
+            if args.dashboard:
+                print("Choose dates and import history in the browser. Press Control+C here to return to this menu.")
+                args.all_time = True
+                return args
         if mode == "7":
             args.rediscover = 180
         if mode == "8":

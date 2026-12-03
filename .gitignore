@@ -8,6 +8,7 @@ __pycache__/
 .cache*
 data/
 spotify-backup/
+spotify-reports/
 analysis/
 *.sqlite3*
 *.zip

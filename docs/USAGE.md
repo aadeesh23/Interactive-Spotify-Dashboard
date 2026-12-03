@@ -32,12 +32,11 @@ Clusters describe listening behavior, not verified sound similarity. Model tests
 
 ## Back up your data
 
-Run these commands from the project folder. The first command stops writes during the copy.
+Quit the app's menu first. Then run these commands:
 
 ```sh
-docker compose stop
-docker compose cp dashboard:/data ./spotify-backup
-docker compose start
+docker cp spotify:/data ./spotify-backup
+docker start -ai spotify
 ```
 
 Keep the backup private. It can contain listening records and optional login credentials. Move it outside the project folder. Do not commit it to Git. Re-importing your original ZIP also restores export records, but not later API syncs or saved playlist indexes.
@@ -49,23 +48,23 @@ This enables current rankings, recent-play sync, and playlist creation. It is no
 1. Create your own app at the [Spotify developer dashboard](https://developer.spotify.com/dashboard). Select Web API if asked. Development Mode currently requires the app owner to have [Spotify Premium](https://developer.spotify.com/documentation/web-api/tutorials/february-2026-migration-guide).
 2. Save `http://127.0.0.1:8888/callback` as the app's Redirect URI. Spotify requires an [explicit loopback address](https://developer.spotify.com/documentation/web-api/concepts/redirect_uri).
 3. Copy `spotify-config.example.json` to `.spotify-config.json`. Enter your Client ID and Client Secret. Keep the redirect value as supplied.
-4. With the dashboard running, copy the settings into its private data volume:
+4. Leave the app running. In a second Terminal window, copy the settings into its saved data:
 
    ```sh
-   docker compose exec -T dashboard sh -c 'umask 077; cat > /data/.spotify-config.json' < .spotify-config.json
+   docker exec -i spotify sh -c 'umask 077; cat > /data/.spotify-config.json' < .spotify-config.json
    ```
 
 5. Test the connection without creating a playlist:
 
    ```sh
-   docker compose run --rm dashboard --time-range short_term --limit 10 --dry-run
+   docker exec -it spotify python monthly_top.py --time-range short_term --limit 10 --dry-run
    ```
 
 Open the authorization link printed in Terminal. Approve access with your own Spotify account. Paste the full redirected address into Terminal when asked. The callback page can show a connection error; copy its address anyway. Keep that address private.
 
 Do not share `.spotify-config.json` or `.spotify-token-cache`. If access is denied, check the app's user access list and Premium status.
 
-Use `docker compose run --rm dashboard --interactive` for the terminal menu. Option 4 syncs recent plays. Options 2, 7, and 8 can create playlists after a prompt. Direct playlist commands without `--dry-run` can create playlists without a prompt.
+Use the terminal menu to choose another tool. Option 4 syncs recent plays. Options 2, 7, and 8 can create playlists after a prompt. Direct playlist commands without `--dry-run` can create playlists without a prompt.
 
 ## Calendar-month playlists
 
@@ -74,10 +73,12 @@ Each playlist has up to 50 songs, ranked by measured listening time. Names use t
 Preview full months before creating playlists:
 
 ```sh
-docker compose run --rm dashboard --monthly-playlists --start 2026-01-01 --end 2026-11-30 --dry-run
+docker exec -it spotify python monthly_top.py --monthly-playlists --start 2026-01-01 --end 2026-11-30 --dry-run
 ```
 
 Use your own dates. Replace `--dry-run` with `--interactive` to preview and then answer the creation prompt. The app keeps an index to resume interrupted creation. Spotify playlist folders must be arranged in Spotify itself.
+
+These commands use the `spotify` app from the README. Leave it running while you use `docker exec`. To copy saved reports to your computer, run `docker cp spotify:/data/analysis ./spotify-reports`.
 
 ## Run without Docker
 
@@ -87,10 +88,10 @@ Install Python 3.13. In the project folder, run:
 python3.13 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python monthly_top.py --dashboard --all-time
+python monthly_top.py
 ```
 
-Select your ZIP in the browser. Native data is stored in `~/Downloads/Spotify History`, separate from Docker's data. Use `--timezone America/New_York` to change the timezone. Use `--port 0` to select a free port. Run `python monthly_top.py` for the terminal menu.
+Press Return twice. Select your ZIP in the browser. Native data is stored in `~/Downloads/Spotify History`, separate from Docker's data. Use `--timezone America/New_York` to change the timezone. Use `--port 0` to select a free port.
 
 For a large ZIP or an extracted export folder:
 
